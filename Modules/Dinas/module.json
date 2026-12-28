@@ -1,0 +1,11 @@
+{
+    "name": "Dinas",
+    "alias": "dinas",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Dinas\\Providers\\DinasServiceProvider"
+    ],
+    "files": []
+}

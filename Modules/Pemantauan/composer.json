@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/pemantauan",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Pemantauan\\": "app/",
+            "Modules\\Pemantauan\\Database\\Factories\\": "database/factories/",
+            "Modules\\Pemantauan\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Pemantauan\\Tests\\": "tests/"
+        }
+    }
+}

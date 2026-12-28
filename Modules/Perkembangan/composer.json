@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/perkembangan",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Perkembangan\\": "app/",
+            "Modules\\Perkembangan\\Database\\Factories\\": "database/factories/",
+            "Modules\\Perkembangan\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Perkembangan\\Tests\\": "tests/"
+        }
+    }
+}

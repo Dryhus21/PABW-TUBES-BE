@@ -1,0 +1,11 @@
+{
+    "name": "Perkembangan",
+    "alias": "perkembangan",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Perkembangan\\Providers\\PerkembanganServiceProvider"
+    ],
+    "files": []
+}

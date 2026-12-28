@@ -1,0 +1,11 @@
+{
+    "name": "Penyaluran",
+    "alias": "penyaluran",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Penyaluran\\Providers\\PenyaluranServiceProvider"
+    ],
+    "files": []
+}

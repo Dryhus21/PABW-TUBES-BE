@@ -1,0 +1,13 @@
+{
+    "Core": true,
+    "Auth": true,
+    "PublicApi": true,
+    "Perkembangan": true,
+    "Pemantauan": true,
+    "Validasi": true,
+    "Publikasi": true,
+    "Penyaluran": true,
+    "Mitra": true,
+    "Lowongan": true,
+    "Dinas": true
+}

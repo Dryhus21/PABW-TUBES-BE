@@ -1,0 +1,11 @@
+{
+    "name": "Validasi",
+    "alias": "validasi",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Validasi\\Providers\\ValidasiServiceProvider"
+    ],
+    "files": []
+}

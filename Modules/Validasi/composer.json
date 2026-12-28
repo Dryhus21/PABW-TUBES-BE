@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/validasi",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Validasi\\": "app/",
+            "Modules\\Validasi\\Database\\Factories\\": "database/factories/",
+            "Modules\\Validasi\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Validasi\\Tests\\": "tests/"
+        }
+    }
+}
