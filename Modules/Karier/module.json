@@ -1,0 +1,11 @@
+{
+    "name": "Karier",
+    "alias": "karier",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Karier\\Providers\\KarierServiceProvider"
+    ],
+    "files": []
+}
