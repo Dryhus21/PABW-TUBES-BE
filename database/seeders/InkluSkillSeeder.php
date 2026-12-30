@@ -70,22 +70,6 @@ class InkluSkillSeeder extends Seeder
             ['nama' => 'Lainnya', 'deskripsi' => 'Kategori lainnya', 'status' => 'aktif'],
         ]);
 
-        DB::table('log_aktivitas')->insert([
-            ['id_log' => 1, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 1, 'id_modul' => 1, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Farhan mulai mengenal mesin jahit', 'tanggal_sesi' => now()->subDays(12)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
-            ['id_log' => 2, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 1, 'id_modul' => 2, 'level_tercapai' => 'mahir', 'kesiapan_kerja' => 'siap', 'catatan_guru' => 'Farhan sudah bisa menjahit lurus', 'tanggal_sesi' => now()->subDays(9)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
-            ['id_log' => 3, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 2, 'id_modul' => 3, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Farhan mencoba membuat nasi goreng', 'tanggal_sesi' => now()->subDays(4)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
-            ['id_log' => 4, 'id_siswa' => 2, 'id_guru' => 1, 'id_keterampilan' => 7, 'id_modul' => 4, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'belum_siap', 'catatan_guru' => 'Sari antusias membuat cupcake', 'tanggal_sesi' => now()->subDays(6)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
-            ['id_log' => 5, 'id_siswa' => 3, 'id_guru' => 2, 'id_keterampilan' => 3, 'id_modul' => 5, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Rizky mencoba teknik sablon dasar', 'tanggal_sesi' => now()->subDays(3)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
-        ]);
-
-        DB::table('validasi_kompetensi')->insert([
-            ['id_validasi' => 1, 'id_log' => 1, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Kompetensi dasar menjahit terpenuhi', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 3, 'kecepatan' => 2]), 'tanggal_validasi' => now()->subDays(11)],
-            ['id_validasi' => 2, 'id_log' => 2, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Level mahir terkonfirmasi', 'nilai_rubrik' => json_encode(['ketelitian' => 4, 'kerapian' => 4, 'kecepatan' => 3]), 'tanggal_validasi' => now()->subDays(8)],
-            ['id_validasi' => 3, 'id_log' => 4, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Sari menunjukkan kemampuan baik', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 4, 'kecepatan' => 3]), 'tanggal_validasi' => now()->subDays(5)],
-            ['id_validasi' => 4, 'id_log' => 5, 'id_validator' => 2, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Teknik dasar sablon dikuasai', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 3, 'kecepatan' => 2]), 'tanggal_validasi' => now()->subDays(2)],
-            ['id_validasi' => 5, 'id_log' => 3, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Tervalidasi otomatis saat input log aktivitas', 'nilai_rubrik' => null, 'tanggal_validasi' => now()->subDays(4)],
-        ]);
-
         DB::table('modul_ajar')->insert([
             ['id_modul' => 1, 'id_keterampilan' => 1, 'judul_modul' => 'Pengenalan Mesin Jahit', 'tingkat_kesulitan' => 'dasar', 'deskripsi' => 'Belajar bagian mesin jahit', 'relevansi_industri' => 'Konveksi, Fashion', 'status' => 'aktif', 'created_at' => $now],
             ['id_modul' => 2, 'id_keterampilan' => 1, 'judul_modul' => 'Pola Dasar Pakaian', 'tingkat_kesulitan' => 'menengah', 'deskripsi' => 'Membuat pola baju sederhana', 'relevansi_industri' => 'Konveksi, Boutique', 'status' => 'aktif', 'created_at' => $now],
@@ -100,6 +84,22 @@ class InkluSkillSeeder extends Seeder
             ['id_langkah' => 3, 'id_modul' => 1, 'urutan' => 3, 'judul_langkah' => 'Jahit Lurus Pertama', 'deskripsi' => 'Praktik menjahit garis lurus di kain bekas', 'tip_guru' => 'Beri apresiasi saat berhasil'],
             ['id_langkah' => 4, 'id_modul' => 3, 'urutan' => 1, 'judul_langkah' => 'Mengenal Peralatan Dapur', 'deskripsi' => 'Nama dan fungsi alat masak dasar', 'tip_guru' => 'Tunjukkan alat nyata'],
             ['id_langkah' => 5, 'id_modul' => 3, 'urutan' => 2, 'judul_langkah' => 'Teknik Memotong Bahan', 'deskripsi' => 'Memotong sayuran dengan aman', 'tip_guru' => 'Awasi ketat, pakai pisau plastik untuk pemula'],
+        ]);
+
+        DB::table('log_aktivitas')->insert([
+            ['id_log' => 1, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 1, 'id_modul' => 1, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Farhan mulai mengenal mesin jahit', 'tanggal_sesi' => now()->subDays(12)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
+            ['id_log' => 2, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 1, 'id_modul' => 2, 'level_tercapai' => 'mahir', 'kesiapan_kerja' => 'siap', 'catatan_guru' => 'Farhan sudah bisa menjahit lurus', 'tanggal_sesi' => now()->subDays(9)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
+            ['id_log' => 3, 'id_siswa' => 1, 'id_guru' => 1, 'id_keterampilan' => 2, 'id_modul' => 3, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Farhan mencoba membuat nasi goreng', 'tanggal_sesi' => now()->subDays(4)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
+            ['id_log' => 4, 'id_siswa' => 2, 'id_guru' => 1, 'id_keterampilan' => 7, 'id_modul' => 4, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'belum_siap', 'catatan_guru' => 'Sari antusias membuat cupcake', 'tanggal_sesi' => now()->subDays(6)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
+            ['id_log' => 5, 'id_siswa' => 3, 'id_guru' => 2, 'id_keterampilan' => 3, 'id_modul' => 5, 'level_tercapai' => 'dasar', 'kesiapan_kerja' => 'cukup_siap', 'catatan_guru' => 'Rizky mencoba teknik sablon dasar', 'tanggal_sesi' => now()->subDays(3)->toDateString(), 'status_validasi' => 'tervalidasi', 'created_at' => $now],
+        ]);
+
+        DB::table('validasi_kompetensi')->insert([
+            ['id_validasi' => 1, 'id_log' => 1, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Kompetensi dasar menjahit terpenuhi', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 3, 'kecepatan' => 2]), 'tanggal_validasi' => now()->subDays(11)],
+            ['id_validasi' => 2, 'id_log' => 2, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Level mahir terkonfirmasi', 'nilai_rubrik' => json_encode(['ketelitian' => 4, 'kerapian' => 4, 'kecepatan' => 3]), 'tanggal_validasi' => now()->subDays(8)],
+            ['id_validasi' => 3, 'id_log' => 4, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Sari menunjukkan kemampuan baik', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 4, 'kecepatan' => 3]), 'tanggal_validasi' => now()->subDays(5)],
+            ['id_validasi' => 4, 'id_log' => 5, 'id_validator' => 2, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Teknik dasar sablon dikuasai', 'nilai_rubrik' => json_encode(['ketelitian' => 3, 'kerapian' => 3, 'kecepatan' => 2]), 'tanggal_validasi' => now()->subDays(2)],
+            ['id_validasi' => 5, 'id_log' => 3, 'id_validator' => 1, 'keputusan' => 'disetujui', 'catatan_validasi' => 'Tervalidasi otomatis saat input log aktivitas', 'nilai_rubrik' => null, 'tanggal_validasi' => now()->subDays(4)],
         ]);
 
         DB::table('mitra_industri')->insert([

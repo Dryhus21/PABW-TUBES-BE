@@ -9,5 +9,13 @@
     "Penyaluran": true,
     "Mitra": true,
     "Lowongan": true,
-    "Dinas": true
+    "Dinas": true,
+    "Akun": true,
+    "ProfilAsesmen": true,
+    "Administrasi": true,
+    "Persetujuan": true,
+    "Pelatihan": true,
+    "PortofolioValidasi": true,
+    "Karier": true,
+    "Pelaporan": true
 }

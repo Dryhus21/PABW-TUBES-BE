@@ -1,0 +1,11 @@
+{
+    "name": "Administrasi",
+    "alias": "administrasi",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Administrasi\\Providers\\AdministrasiServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,11 @@
+{
+    "name": "ProfilAsesmen",
+    "alias": "profilasesmen",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ProfilAsesmen\\Providers\\ProfilAsesmenServiceProvider"
+    ],
+    "files": []
+}

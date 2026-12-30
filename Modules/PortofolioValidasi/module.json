@@ -1,0 +1,11 @@
+{
+    "name": "PortofolioValidasi",
+    "alias": "portofoliovalidasi",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PortofolioValidasi\\Providers\\PortofolioValidasiServiceProvider"
+    ],
+    "files": []
+}
