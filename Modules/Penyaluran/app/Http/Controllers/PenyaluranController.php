@@ -368,7 +368,7 @@ class PenyaluranController extends Controller
         if (! $idPengajuan) {
             $idPengajuan = DB::table('pengajuan_ke_dinas')
                 ->where('id_siswa', (int) $d['id_siswa'])
-                ->orderByRaw("FIELD(status, 'diterima', 'diajukan', 'dikembalikan')")
+                ->orderByRaw("CASE status WHEN 'diterima' THEN 1 WHEN 'diajukan' THEN 2 WHEN 'dikembalikan' THEN 3 ELSE 4 END")
                 ->orderByDesc('id_pengajuan')
                 ->value('id_pengajuan');
         }

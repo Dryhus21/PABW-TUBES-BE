@@ -159,9 +159,9 @@ class PemantauanController extends Controller
                 DB::raw('MAX(k.kategori) as kategori'),
                 DB::raw('COUNT(l.id_log) as jumlah_sesi'),
                 DB::raw("(CASE
-                    WHEN MAX(FIELD(l.level_tercapai, 'belum', 'dasar', 'mahir', 'ahli')) = 4 THEN 'ahli'
-                    WHEN MAX(FIELD(l.level_tercapai, 'belum', 'dasar', 'mahir', 'ahli')) = 3 THEN 'mahir'
-                    WHEN MAX(FIELD(l.level_tercapai, 'belum', 'dasar', 'mahir', 'ahli')) = 2 THEN 'dasar'
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 4 THEN 'ahli'
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 3 THEN 'mahir'
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 2 THEN 'dasar'
                     ELSE 'belum'
                 END) as level_max")
             )

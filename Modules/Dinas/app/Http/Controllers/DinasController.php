@@ -59,13 +59,7 @@ class DinasController extends Controller
     public function siswaIndex(Request $request)
     {
         $q = DB::table('siswa_abk as s')
-            ->select(
-                's.*', 'sk.nama_sekolah', 'sk.kota_kabupaten',
-                DB::raw("(SELECT GROUP_CONCAT(DISTINCT u.nama_lengkap SEPARATOR ', ')
-                    FROM guru_siswa gs
-                    JOIN users u ON u.id_user = gs.id_guru
-                    WHERE gs.id_siswa = s.id_siswa AND gs.is_aktif = 1 AND u.role = 'guru') as nama_guru")
-            )
+            ->select('s.*', 'sk.nama_sekolah', 'sk.kota_kabupaten')
             ->join('sekolah as sk', 'sk.id_sekolah', '=', 's.id_sekolah');
 
         if ($idSekolah = $request->query('id_sekolah')) {
@@ -81,25 +75,49 @@ class DinasController extends Controller
             $q->where('s.status', $status);
         }
 
-        return $this->ok($q->get());
+        return $this->ok($this->attachGuruNames($q->get()));
+    }
+
+    private function attachGuruNames($rows)
+    {
+        $rows = collect($rows);
+        $ids = $rows->pluck('id_siswa')->filter()->unique()->values()->all();
+        if (empty($ids)) {
+            return $rows;
+        }
+
+        $guruRows = DB::table('guru_siswa as gs')
+            ->join('users as u', 'u.id_user', '=', 'gs.id_guru')
+            ->whereIn('gs.id_siswa', $ids)
+            ->where('gs.is_aktif', 1)
+            ->where('u.role', 'guru')
+            ->select('gs.id_siswa', 'u.nama_lengkap')
+            ->get();
+
+        $map = [];
+        foreach ($guruRows as $g) {
+            $map[(int) $g->id_siswa][] = $g->nama_lengkap;
+        }
+
+        return $rows->map(function ($row) use ($map) {
+            $arr = (array) $row;
+            $names = $map[(int) $row->id_siswa] ?? [];
+            $arr['nama_guru'] = $names ? implode(', ', array_unique($names)) : null;
+            return $arr;
+        });
     }
 
     public function siswaShow(int $id)
     {
         $siswa = DB::table('siswa_abk as s')
-            ->select(
-                's.*', 'sk.nama_sekolah', 'sk.kota_kabupaten',
-                DB::raw("(SELECT GROUP_CONCAT(DISTINCT u.nama_lengkap SEPARATOR ', ')
-                    FROM guru_siswa gs
-                    JOIN users u ON u.id_user = gs.id_guru
-                    WHERE gs.id_siswa = s.id_siswa AND gs.is_aktif = 1 AND u.role = 'guru') as nama_guru")
-            )
+            ->select('s.*', 'sk.nama_sekolah', 'sk.kota_kabupaten')
             ->join('sekolah as sk', 'sk.id_sekolah', '=', 's.id_sekolah')
             ->where('s.id_siswa', $id)
             ->first();
         if (! $siswa) {
             return $this->fail('Siswa tidak ditemukan', 404);
         }
+        $siswa = $this->attachGuruNames([$siswa])->first();
 
         $pengajuan = DB::table('pengajuan_ke_dinas as p')
             ->select('p.*', 's.nama_lengkap as nama_siswa', 's.kategori_disabilitas', 'sk.nama_sekolah', 'u.nama_lengkap as nama_guru')

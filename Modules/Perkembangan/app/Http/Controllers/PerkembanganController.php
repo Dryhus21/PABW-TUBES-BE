@@ -416,7 +416,12 @@ class PerkembanganController extends Controller
                 DB::raw('MAX(s.nama_lengkap) as nama_siswa'),
                 'l.id_keterampilan',
                 DB::raw('MAX(k.nama_keterampilan) as nama_keterampilan'),
-                DB::raw('MAX(l.level_tercapai) as level_max'),
+                DB::raw("(CASE
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 4 THEN 'ahli'
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 3 THEN 'mahir'
+                    WHEN MAX(CASE l.level_tercapai WHEN 'ahli' THEN 4 WHEN 'mahir' THEN 3 WHEN 'dasar' THEN 2 WHEN 'belum' THEN 1 ELSE 0 END) = 2 THEN 'dasar'
+                    ELSE 'belum'
+                END) as level_max"),
                 DB::raw('COUNT(l.id_log) as jumlah_sesi')
             )
             ->get();
