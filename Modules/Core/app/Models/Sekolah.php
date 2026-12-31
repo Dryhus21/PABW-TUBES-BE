@@ -8,11 +8,20 @@ class Sekolah extends Model
 {
     protected $table = 'sekolah';
     protected $primaryKey = 'id_sekolah';
-    const CREATED_AT = 'created_at';
-    const UPDATED_AT = null;
 
     protected $fillable = [
-        'nama_sekolah', 'alamat', 'kota_kabupaten', 'provinsi', 'nomor_telepon',
-        'email_sekolah', 'status_verifikasi', 'id_verifikator', 'catatan_verifikasi',
+        'nama_sekolah',
+        'wilayah',
+        'status_verifikasi',
     ];
+
+    public function guru()
+    {
+        return $this->hasMany(User::class, 'id_sekolah', 'id_sekolah');
+    }
+
+    public function abk()
+    {
+        return $this->hasMany(Abk::class, 'id_sekolah', 'id_sekolah');
+    }
 }

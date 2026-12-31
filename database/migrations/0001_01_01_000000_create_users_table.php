@@ -4,29 +4,44 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+// Paket Institusi (Sekolah) dan Aktor Pengguna (Pengguna, GuruTerapis, OrangTua, Disnaker).
+// Sekolah dibuat di sini karena users.id_sekolah merujuk ke sekolah.
 return new class extends Migration
 {
     public function up(): void
     {
+        Schema::create('sekolah', function (Blueprint $table) {
+            $table->increments('id_sekolah');
+            $table->string('nama_sekolah', 150);
+            $table->string('wilayah', 100);
+            $table->enum('status_verifikasi', ['menunggu', 'terverifikasi', 'ditolak'])->default('menunggu');
+            $table->timestamps();
+        });
+
+        // Pengguna + atribut turunan GuruTerapis, OrangTua, Disnaker dalam satu tabel.
         Schema::create('users', function (Blueprint $table) {
-            $table->increments('id_user');
-            $table->string('nama_lengkap', 100);
-            $table->string('email', 150)->unique('uq_email');
-            $table->string('password_hash', 255);
+            $table->increments('id_pengguna');
+            $table->string('username', 50)->unique();
+            $table->string('email', 150)->unique();
+            $table->string('password');
+            $table->string('nama', 100);
+            $table->string('no_kontak', 20)->nullable();
+            $table->string('foto')->nullable();
             $table->enum('role', ['guru', 'orang_tua', 'dinas']);
-            $table->enum('status', ['pending', 'aktif', 'suspend'])->default('pending');
-            $table->string('nomor_hp', 20)->nullable();
-            $table->string('foto_profil', 255)->nullable();
+            $table->enum('status_akun', ['terdaftar', 'aktif', 'ditolak', 'nonaktif'])->default('terdaftar');
+            $table->string('token_aktivasi', 100)->nullable();
+            // GuruTerapis
+            $table->string('nip', 30)->nullable();
             $table->unsignedInteger('id_sekolah')->nullable();
-            $table->string('kelas_ajar', 50)->nullable();
-            $table->enum('hubungan_abk', ['orang_tua', 'wali', 'saudara'])->nullable();
-            $table->enum('preferensi_notif', ['harian', 'mingguan', 'bulanan'])->nullable()->default('mingguan');
-            $table->string('channel_notif', 50)->nullable()->default('app');
-            $table->enum('mode_tampilan', ['detail', 'sederhana'])->nullable()->default('detail');
-            $table->string('nip', 20)->nullable();
-            $table->string('unit_kerja', 100)->nullable();
-            $table->timestamp('created_at')->useCurrent();
-            $table->timestamp('updated_at')->useCurrent()->useCurrentOnUpdate();
+            // OrangTua
+            $table->enum('status_verifikasi', ['belum', 'terverifikasi'])->nullable();
+            // Disnaker
+            $table->string('wilayah_kerja', 100)->nullable();
+            $table->string('level_akses', 30)->nullable();
+            $table->rememberToken();
+            $table->timestamps();
+
+            $table->foreign('id_sekolah')->references('id_sekolah')->on('sekolah')->nullOnDelete();
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -50,5 +65,6 @@ return new class extends Migration
         Schema::dropIfExists('sessions');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('users');
+        Schema::dropIfExists('sekolah');
     }
 };
