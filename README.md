@@ -1,59 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# InkluSkill Backend
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API untuk Sistem Informasi InkluSkill. Dibangun dengan Laravel 12 (HMVC, nwidart/laravel-modules) dan Laravel Sanctum. Frontend ada di repo `PABW-TUBES-FE`.
 
-## About Laravel
+## Modul
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Modul | Pemilik | Branch | UC |
+| --- | --- | --- | --- |
+| Core (skema, model, seeder) | Ketua | `chore/fase-0` | Semua |
+| Akun | Sarah | `feat/akun` | UC-01, UC-02, UC-03 |
+| ProfilAsesmen | Sarah | `feat/profil-asesmen` | UC-04, UC-05 |
+| Administrasi | Hafid | `feat/administrasi` | UC-10 |
+| Persetujuan | Hafid | `feat/persetujuan` | UC-07 |
+| Pelaporan | Hafid | `feat/pelaporan` | UC-11, UC-12, UC-20 |
+| Pelatihan | Fariza | `feat/pelatihan` | UC-13, UC-14 |
+| PortofolioValidasi | Fariza | `feat/portofolio-validasi` | UC-06, UC-08, UC-09 |
+| Karier | Dryhus | `feat/karier` | UC-15, UC-16, UC-17, UC-18 |
+| Penyaluran | Dryhus | `feat/penyaluran` | UC-19 |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Kode tiap modul ada di `Modules/<Nama>`. Model bersama ada di `Modules/Core/app/Models`.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup lokal
 
-## Learning Laravel
+Butuh PHP 8.2+, Composer 2, dan MySQL (XAMPP).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+1. Nyalakan MySQL dan buat database `inkluskill`.
+2. Instal dan siapkan `.env`:
+   ```
+   composer install
+   copy .env.example .env
+   php artisan key:generate
+   ```
+3. Pastikan `.env` mengarah ke MySQL lokal, bukan Supabase:
+   ```
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=inkluskill
+   DB_USERNAME=root
+   DB_PASSWORD=
+   FRONTEND_URL=http://localhost:5173
+   ```
+4. Buat tabel, isi data contoh, dan jalankan server:
+   ```
+   php artisan migrate:fresh --seed
+   php artisan serve
+   ```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Akun seeder
 
-## Laravel Sponsors
+Semua akun memakai kata sandi `password`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Role | Email | Status |
+| --- | --- | --- |
+| dinas | dinas@inkluskill.id | aktif |
+| guru | guru@inkluskill.id | aktif (SLB Negeri 1 Bandung) |
+| guru | guru2@inkluskill.id | aktif (SLB Widya Bhakti) |
+| guru | guru3@inkluskill.id | terdaftar |
+| orang_tua | ortu@inkluskill.id | aktif |
+| orang_tua | ortu2@inkluskill.id | aktif |
+| orang_tua | ortu3@inkluskill.id | terdaftar |
 
-### Premium Partners
+Login: `POST /api/auth/login` dengan `email`, `password`, dan `role` (`guru`, `orang_tua`, atau `dinas`). Token dikirim sebagai `Authorization: Bearer <token>`.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Alur kerja Git
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Ngoding di branch modul sendiri, jangan di `dev` atau `main`.
+- Sebelum ngoding: `git fetch origin` lalu `git merge origin/dev`.
+- PR selalu ke `dev`. Ketua yang me-merge dan merilis `dev` ke `main`.
+- Merge ke `main` otomatis ter-deploy ke Vercel.
+- Pesan commit: `tipe(scope): deskripsi`, contoh `feat(karier): tambah endpoint terbitkan lowongan`.
+- Perubahan skema dibuat dengan file migration baru, jangan mengedit migration lama.
+- Jangan pernah commit `.env`.
