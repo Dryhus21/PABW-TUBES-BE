@@ -8,8 +8,14 @@ class Keterampilan extends Model
 {
     protected $table = 'keterampilan';
     protected $primaryKey = 'id_keterampilan';
-    const CREATED_AT = 'created_at';
-    const UPDATED_AT = null;
 
-    protected $fillable = ['nama_keterampilan', 'kategori', 'deskripsi', 'status'];
+    protected $fillable = [
+        'nama_keterampilan',
+        'kategori',
+    ];
+
+    public function buktiKompetensi()
+    {
+        return $this->hasMany(BuktiKompetensi::class, 'id_keterampilan', 'id_keterampilan');
+    }
 }
