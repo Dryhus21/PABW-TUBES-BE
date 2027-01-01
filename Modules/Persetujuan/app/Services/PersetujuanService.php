@@ -26,6 +26,10 @@ class PersetujuanService
             ->where('id_abk', $idAbk)
             ->where('status', 'disetujui')
             ->where(function ($query) use ($hariIni) {
+                $query->whereNull('periode_mulai')
+                    ->orWhereDate('periode_mulai', '<=', $hariIni);
+            })
+            ->where(function ($query) use ($hariIni) {
                 $query->whereNull('periode_selesai')
                     ->orWhereDate('periode_selesai', '>=', $hariIni);
             })
@@ -401,8 +405,13 @@ class PersetujuanService
             ->orderByDesc('id_persetujuan')
             ->first();
 
+        $hariIni = now()->toDateString();
+        $dalamPeriode = $terakhir
+            && ($terakhir->periode_mulai === null || $terakhir->periode_mulai->toDateString() <= $hariIni)
+            && ($terakhir->periode_selesai === null || $terakhir->periode_selesai->toDateString() >= $hariIni);
+
         $jenisDiizinkan = [];
-        if ($terakhir && $terakhir->status === 'disetujui') {
+        if ($terakhir && $terakhir->status === 'disetujui' && $dalamPeriode) {
             $jenisDiizinkan = $terakhir->hakAkses
                 ->where('izin', true)
                 ->pluck('jenis_data')

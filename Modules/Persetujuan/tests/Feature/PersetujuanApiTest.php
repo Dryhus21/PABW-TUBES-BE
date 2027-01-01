@@ -165,6 +165,15 @@ class PersetujuanApiTest extends TestCase
         $this->getJson("/api/v1/abk/{$farhan->id_abk}/status-persetujuan")
             ->assertOk()
             ->assertJsonPath('data.status_persetujuan', 'disetujui');
+
+        // Paginasi negatif/non-numerik mengembalikan default 15.
+        Sanctum::actingAs($this->ortu1);
+        $this->getJson('/api/v1/persetujuan?per_page=-5')
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
+        $this->getJson('/api/v1/persetujuan?per_page=abc')
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
     }
 
     public function test_command_kedaluwarsa_menonaktifkan_persetujuan_lewat_periode(): void
@@ -174,7 +183,21 @@ class PersetujuanApiTest extends TestCase
             ->where('status', 'disetujui')
             ->firstOrFail();
 
-        $aktif->update(['periode_selesai' => now()->subDay()->toDateString()]);
+        // Periode mulai di masa depan belum mengizinkan akses.
+        $aktif->update(['periode_mulai' => now()->addDays(5)->toDateString()]);
+        $service = app(PersetujuanService::class);
+        $this->assertFalse($service->sudahDisetujui($farhan->id_abk));
+
+        // Periode selesai yang sudah lewat tidak mengembalikan jenis_data_diizinkan meski cron belum jalan.
+        $aktif->update([
+            'periode_mulai'   => now()->subMonth()->toDateString(),
+            'periode_selesai' => now()->subDay()->toDateString(),
+        ]);
+
+        Sanctum::actingAs($this->dinas);
+        $this->getJson("/api/v1/abk/{$farhan->id_abk}/status-persetujuan")
+            ->assertOk()
+            ->assertJsonCount(0, 'data.jenis_data_diizinkan');
 
         $this->artisan('persetujuan:kedaluwarsa')
             ->assertExitCode(0);

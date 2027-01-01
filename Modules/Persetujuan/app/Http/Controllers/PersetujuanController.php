@@ -29,7 +29,10 @@ class PersetujuanController extends Controller
     public function index(Request $request): JsonResponse
     {
         $filter = (array) $request->query('filter', []);
-        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
+        $rawPerPage = $request->query('per_page');
+        $perPage = is_numeric($rawPerPage) && (int) $rawPerPage > 0
+            ? min((int) $rawPerPage, 100)
+            : 15;
 
         $data = $this->service->daftarUntukOrangTua(
             $request->user(),
