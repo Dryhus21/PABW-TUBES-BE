@@ -18,4 +18,5 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::get('asesmen/{id}', [AsesmenController::class, 'show'])->whereNumber('id');
     Route::put('asesmen/{id}', [AsesmenController::class, 'update'])->whereNumber('id')->middleware('role:guru');
     Route::post('asesmen/{id}/detail/{idDetail}/bukti', [AsesmenController::class, 'bukti'])->whereNumber(['id', 'idDetail'])->middleware('role:guru');
+    Route::post('asesmen/{id}/kirim', [AsesmenController::class, 'kirim'])->whereNumber('id')->middleware('role:guru');
 });

@@ -89,6 +89,27 @@ class AsesmenController extends Controller
         return $this->ok($this->service->detail($asesmen), 'File bukti berhasil diunggah.');
     }
 
+    public function kirim(Request $request, int $id)
+    {
+        $asesmen = $this->service->asesmen($request->user(), $id, 'update');
+
+        if (! $asesmen) {
+            return $this->tidakAda('Data asesmen tidak ditemukan.');
+        }
+
+        if ($asesmen->status !== 'draft') {
+            return $this->sudahFinal();
+        }
+
+        $kurang = $this->service->rubrikBelumDinilai($asesmen);
+
+        if ($kurang) {
+            return $this->fail('Rubrik wajib belum dinilai: ' . implode(', ', $kurang) . '.', 422, ['data' => null]);
+        }
+
+        return $this->ok($this->service->kirim($request->user(), $asesmen), 'Asesmen berhasil dikirim.');
+    }
+
     private function tidakAda(string $pesan)
     {
         return $this->fail($pesan, 404, ['data' => null]);

@@ -10,6 +10,7 @@ use Modules\Core\Models\Abk;
 use Modules\Core\Models\Asesmen;
 use Modules\Core\Models\DetailAsesmen;
 use Modules\Core\Models\LogAktivitas;
+use Modules\Core\Models\Notifikasi;
 use Modules\Core\Models\Rubrik;
 use Modules\Core\Models\User;
 
@@ -80,6 +81,47 @@ class AsesmenService
         // Disimpan di penyimpanan privat karena berisi data siswa.
         $detail->update(['file_bukti' => $file->store('bukti-asesmen', 'local')]);
         $this->catat($guru, "Unggah bukti detail asesmen #{$detail->id_detail}");
+    }
+
+    // Rubrik wajib yang belum punya nilai.
+    public function rubrikBelumDinilai(Asesmen $asesmen): array
+    {
+        $sudah = $asesmen->detail()->whereNotNull('nilai')->pluck('id_rubrik');
+
+        return Rubrik::where('wajib', true)
+            ->whereNotIn('id_rubrik', $sudah)
+            ->orderBy('id_rubrik')
+            ->get()
+            ->map(fn (Rubrik $r) => "{$r->aspek} ({$r->indikator})")
+            ->all();
+    }
+
+    public function kirim(User $guru, Asesmen $asesmen): array
+    {
+        DB::transaction(function () use ($guru, $asesmen) {
+            $asesmen->load('detail.rubrik');
+
+            // Ringkasan: rata-rata nilai per aspek.
+            $ringkasan = $asesmen->detail
+                ->whereNotNull('nilai')
+                ->groupBy(fn (DetailAsesmen $d) => $d->rubrik->aspek)
+                ->map(fn ($kelompok, $aspek) => $aspek . ': ' . number_format($kelompok->avg('nilai'), 1))
+                ->implode('; ');
+
+            $asesmen->update(['status' => 'final', 'ringkasan_capaian' => $ringkasan]);
+            $this->catat($guru, "Kirim asesmen #{$asesmen->id_asesmen}");
+
+            if ($asesmen->abk->id_orang_tua) {
+                Notifikasi::create([
+                    'id_pengguna' => $asesmen->abk->id_orang_tua,
+                    'judul'       => 'Hasil asesmen tersedia',
+                    'pesan'       => "Asesmen {$asesmen->abk->nama} periode {$asesmen->periode} sudah selesai.",
+                    'jenis'       => 'asesmen',
+                ]);
+            }
+        });
+
+        return $this->detail($asesmen);
     }
 
     public function detail(Asesmen $asesmen): array
