@@ -24,11 +24,23 @@ Route::middleware(['auth:sanctum', 'role:dinas'])
         Route::put('/sekolah/{id}', [SekolahController::class, 'update'])->whereNumber('id')->name('sekolah.update');
         Route::patch('/sekolah/{id}/verifikasi', [SekolahController::class, 'verifikasi'])->whereNumber('id')->name('sekolah.verifikasi');
 
-        Route::get('/master/{kategori}', [MasterDataController::class, 'index'])->name('master.index');
-        Route::post('/master/{kategori}', [MasterDataController::class, 'store'])->name('master.store');
-        Route::put('/master/{kategori}/{id}', [MasterDataController::class, 'update'])->whereNumber('id')->name('master.update');
-        Route::delete('/master/{kategori}/{id}', [MasterDataController::class, 'destroy'])->whereNumber('id')->name('master.destroy');
-        Route::post('/master/{kategori}/impor', [MasterDataController::class, 'impor'])->name('master.impor');
+        Route::get('/master/{kategori}', [MasterDataController::class, 'index'])
+            ->where('kategori', '[A-Za-z0-9_-]{1,50}')
+            ->name('master.index');
+        Route::post('/master/{kategori}', [MasterDataController::class, 'store'])
+            ->where('kategori', '[A-Za-z0-9_-]{1,50}')
+            ->name('master.store');
+        Route::put('/master/{kategori}/{id}', [MasterDataController::class, 'update'])
+            ->where('kategori', '[A-Za-z0-9_-]{1,50}')
+            ->whereNumber('id')
+            ->name('master.update');
+        Route::delete('/master/{kategori}/{id}', [MasterDataController::class, 'destroy'])
+            ->where('kategori', '[A-Za-z0-9_-]{1,50}')
+            ->whereNumber('id')
+            ->name('master.destroy');
+        Route::post('/master/{kategori}/impor', [MasterDataController::class, 'impor'])
+            ->where('kategori', '[A-Za-z0-9_-]{1,50}')
+            ->name('master.impor');
 
         Route::get('/keterampilan', [KeterampilanController::class, 'index'])->name('keterampilan.index');
         Route::post('/keterampilan', [KeterampilanController::class, 'store'])->name('keterampilan.store');

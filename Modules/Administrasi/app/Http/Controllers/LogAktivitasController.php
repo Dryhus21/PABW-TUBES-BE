@@ -17,12 +17,24 @@ class LogAktivitasController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $filter = (array) $request->query('filter', []);
+        $tervalidasi = $request->validate([
+            'filter.jenis'       => ['nullable', 'string', 'max:50'],
+            'filter.id_pengguna' => ['nullable', 'integer', 'min:1'],
+            'dari'               => ['nullable', 'date'],
+            'sampai'             => ['nullable', 'date', 'after_or_equal:dari'],
+        ], [
+            'filter.id_pengguna.integer' => 'ID pengguna pada filter harus berupa angka.',
+            'dari.date'                  => 'Format tanggal awal tidak valid.',
+            'sampai.date'                => 'Format tanggal akhir tidak valid.',
+            'sampai.after_or_equal'      => 'Tanggal akhir harus sama atau setelah tanggal awal.',
+        ]);
+
+        $filter = (array) ($tervalidasi['filter'] ?? []);
         $data = $this->service->daftarLogAktivitas([
             'jenis'       => $filter['jenis'] ?? null,
             'id_pengguna' => $filter['id_pengguna'] ?? null,
-            'dari'        => $request->query('dari'),
-            'sampai'      => $request->query('sampai'),
+            'dari'        => $tervalidasi['dari'] ?? null,
+            'sampai'      => $tervalidasi['sampai'] ?? null,
         ], $this->perPage($request));
 
         return $this->ok($data, 'Daftar log aktivitas berhasil diambil.');

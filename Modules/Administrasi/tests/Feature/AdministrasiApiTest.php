@@ -219,6 +219,32 @@ class AdministrasiApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('status', 'success');
 
+        // Validasi format tanggal log aktivitas & paginasi negatif/string.
+        $this->getJson('/api/v1/admin/log-aktivitas?dari=bukan-tanggal')
+            ->assertStatus(422);
+        $this->getJson('/api/v1/admin/pengguna?per_page=-5')
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
+        $this->getJson('/api/v1/admin/pengguna?per_page=abc')
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
+
+        // Kategori master > 50 karakter ditolak oleh constraint route (404), bukan 500.
+        $kategoriTerlaluPanjang = str_repeat('a', 55);
+        $this->postJson("/api/v1/admin/master/{$kategoriTerlaluPanjang}", [
+            'kode'  => 'TEST',
+            'nilai' => 'Test',
+        ])->assertStatus(404);
+
+        // Ubah peran guru menjadi dinas harus membersihkan atribut khusus guru.
+        $this->putJson("/api/v1/admin/pengguna/{$this->guru->id_pengguna}", [
+            'role'          => 'dinas',
+            'wilayah_kerja' => 'Kota Bandung',
+        ])->assertOk()
+            ->assertJsonPath('data.role', 'dinas')
+            ->assertJsonPath('data.nip', null)
+            ->assertJsonPath('data.id_sekolah', null);
+
         $this->assertGreaterThanOrEqual(4, DB::table('log_aktivitas')->where('jenis', 'administrasi')->count());
     }
 }

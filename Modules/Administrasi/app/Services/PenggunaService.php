@@ -106,7 +106,26 @@ class PenggunaService
                 'nip', 'id_sekolah', 'status_verifikasi', 'wilayah_kerja', 'level_akses',
             ]);
 
+            $roleLama = $pengguna->role;
             $pengguna->fill($data);
+
+            // Bersihkan atribut spesifik role lama saat peran pengguna dipindahkan agar data tetap konsisten.
+            if (isset($data['role']) && $data['role'] !== $roleLama) {
+                if ($data['role'] !== 'guru') {
+                    $pengguna->nip = null;
+                    $pengguna->id_sekolah = null;
+                }
+                if ($data['role'] !== 'dinas') {
+                    $pengguna->wilayah_kerja = null;
+                    $pengguna->level_akses = null;
+                }
+                if ($data['role'] === 'orang_tua') {
+                    $pengguna->status_verifikasi ??= 'belum';
+                } else {
+                    $pengguna->status_verifikasi = null;
+                }
+            }
+
             $perubahan = $pengguna->getDirty();
             $pengguna->save();
 

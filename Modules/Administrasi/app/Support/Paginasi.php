@@ -8,8 +8,11 @@ trait Paginasi
 {
     protected function perPage(Request $request): int
     {
-        $nilai = (int) $request->query('per_page', 15);
+        $raw = $request->query('per_page');
+        if (! is_numeric($raw) || (int) $raw <= 0) {
+            return 15;
+        }
 
-        return min(max($nilai, 1), 100);
+        return min((int) $raw, 100);
     }
 }
