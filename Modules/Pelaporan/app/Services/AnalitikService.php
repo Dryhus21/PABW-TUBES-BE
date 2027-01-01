@@ -215,8 +215,9 @@ class AnalitikService
 
     private function tanggalReferensiPeriode(?string $periode): Carbon
     {
-        if ($periode && preg_match('/^\d{4}-\d{2}$/', $periode) === 1) {
-            return Carbon::createFromFormat('Y-m', $periode)->endOfMonth();
+        if ($periode && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periode) === 1) {
+            // Prefix '!' memastikan tanggal disetel ke awal bulan agar tidak meluber di tanggal 29-31.
+            return Carbon::createFromFormat('!Y-m', $periode)->endOfMonth();
         }
 
         return now();

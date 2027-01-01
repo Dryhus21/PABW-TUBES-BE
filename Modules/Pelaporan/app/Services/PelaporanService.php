@@ -57,6 +57,10 @@ class PelaporanService
             ->where('id_abk', $idAbk)
             ->where('status', 'disetujui')
             ->where(function ($query) use ($hariIni) {
+                $query->whereNull('periode_mulai')
+                    ->orWhereDate('periode_mulai', '<=', $hariIni);
+            })
+            ->where(function ($query) use ($hariIni) {
                 $query->whereNull('periode_selesai')
                     ->orWhereDate('periode_selesai', '>=', $hariIni);
             })
@@ -200,15 +204,17 @@ class PelaporanService
         $namaFile = "laporan-perkembangan-{$laporan->id_laporan}-" . Str::slug($laporan->periode) . '.pdf';
         $relativePath = "laporan/{$namaFile}";
 
-        Storage::disk('local')->put($relativePath, $binary);
+        DB::transaction(function () use ($laporan, $relativePath, $binary, $aktor) {
+            Storage::disk('local')->put($relativePath, $binary);
 
-        $laporan->file_path = $relativePath;
-        $laporan->save();
+            $laporan->file_path = $relativePath;
+            $laporan->save();
 
-        $this->catatLog(
-            $aktor->id_pengguna,
-            "Mengunduh PDF laporan #{$laporan->id_laporan} ({$laporan->abk->nama})"
-        );
+            $this->catatLog(
+                $aktor->id_pengguna,
+                "Mengunduh PDF laporan #{$laporan->id_laporan} ({$laporan->abk->nama})"
+            );
+        });
 
         return [
             'ok'       => true,

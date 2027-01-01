@@ -43,7 +43,11 @@ class PelaporanController extends Controller
 
     public function index(Request $request, int $id): JsonResponse
     {
-        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
+        $rawPerPage = $request->query('per_page');
+        $perPage = is_numeric($rawPerPage) && (int) $rawPerPage > 0
+            ? min((int) $rawPerPage, 100)
+            : 15;
+
         $data = $this->pelaporan->daftarLaporanAbk($id, $request->user(), $perPage);
         if (! $data) {
             return $this->fail('Data ABK tidak ditemukan.', 404);

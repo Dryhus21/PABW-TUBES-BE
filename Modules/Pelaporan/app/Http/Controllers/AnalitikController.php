@@ -17,9 +17,14 @@ class AnalitikController extends Controller
 
     public function ringkasan(Request $request): JsonResponse
     {
+        $periode = $request->query('periode');
+        if ($periode !== null && $periode !== '' && ! $this->periodeValid($periode)) {
+            return $this->fail('Format periode harus YYYY-MM dengan bulan 01 sampai 12.', 422);
+        }
+
         $data = $this->service->ringkasan(
             $request->query('wilayah'),
-            $request->query('periode')
+            $periode ?: null
         );
 
         return $this->ok($data, 'Ringkasan analitik berhasil diambil.');
@@ -30,11 +35,16 @@ class AnalitikController extends Controller
         return $this->ok($this->service->sebaran(), 'Sebaran data analitik berhasil diambil.');
     }
 
-    public function ekspor(Request $request): StreamedResponse
+    public function ekspor(Request $request): StreamedResponse|JsonResponse
     {
+        $periode = $request->query('periode');
+        if ($periode !== null && $periode !== '' && ! $this->periodeValid($periode)) {
+            return $this->fail('Format periode harus YYYY-MM dengan bulan 01 sampai 12.', 422);
+        }
+
         $baris = $this->service->dataAgregatUntukEkspor(
             $request->query('wilayah'),
-            $request->query('periode')
+            $periode ?: null
         );
 
         $namaFile = 'analitik-inkluskill-' . now()->format('Ymd-His') . '.csv';
@@ -54,8 +64,8 @@ class AnalitikController extends Controller
 
             foreach ($baris as $item) {
                 fputcsv($output, [
-                    $item->wilayah,
-                    $item->periode,
+                    $this->bersihkanSelCsv($item->wilayah),
+                    $this->bersihkanSelCsv($item->periode),
                     $item->jumlah_abk_produktif,
                     $item->jumlah_lowongan,
                     $item->jumlah_tersalurkan,
@@ -67,5 +77,20 @@ class AnalitikController extends Controller
         }, $namaFile, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    private function periodeValid(mixed $periode): bool
+    {
+        return is_string($periode) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $periode) === 1;
+    }
+
+    private function bersihkanSelCsv(?string $nilai): string
+    {
+        $teks = (string) ($nilai ?? '');
+        if ($teks !== '' && preg_match('/^[=+\-@\t\r]/', $teks) === 1) {
+            return "'" . $teks;
+        }
+
+        return $teks;
     }
 }

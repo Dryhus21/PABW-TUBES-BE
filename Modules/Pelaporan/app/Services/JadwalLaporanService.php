@@ -27,11 +27,25 @@ class JadwalLaporanService
             ];
         }
 
-        $jadwal = DB::transaction(function () use ($laporan, $data, $aktor) {
+        $emailTujuan = mb_strtolower(trim($data['email_tujuan']));
+        $sudahAda = JadwalLaporan::where('id_laporan', $laporan->id_laporan)
+            ->where('frekuensi', $data['frekuensi'])
+            ->whereRaw('LOWER(email_tujuan) = ?', [$emailTujuan])
+            ->exists();
+
+        if ($sudahAda) {
+            return [
+                'ok'      => false,
+                'status'  => 409,
+                'message' => 'Jadwal pengiriman dengan frekuensi dan email tujuan yang sama sudah terdaftar.',
+            ];
+        }
+
+        $jadwal = DB::transaction(function () use ($laporan, $data, $emailTujuan, $aktor) {
             $jadwal = JadwalLaporan::create([
                 'id_laporan'   => $laporan->id_laporan,
                 'frekuensi'    => $data['frekuensi'],
-                'email_tujuan' => $data['email_tujuan'],
+                'email_tujuan' => $emailTujuan,
             ]);
 
             $this->pelaporan->catatLog(

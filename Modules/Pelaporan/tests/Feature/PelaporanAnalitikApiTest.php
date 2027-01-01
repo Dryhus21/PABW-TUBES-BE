@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Modules\Core\Models\Abk;
 use Modules\Core\Models\Asesmen;
+use Modules\Core\Models\DataAgregat;
 use Modules\Core\Models\DetailAsesmen;
 use Modules\Core\Models\JadwalLaporan;
 use Modules\Core\Models\Laporan;
+use Modules\Core\Models\Persetujuan;
 use Modules\Core\Models\Rubrik;
 use Modules\Core\Models\User;
 use Tests\TestCase;
@@ -125,15 +127,38 @@ class PelaporanAnalitikApiTest extends TestCase
         $this->assertStringContainsString('Farhan Maulana', $html);
         $this->assertStringContainsString('INKLUSKILL', $html);
 
-        // Jadwal laporan: tambah dan hapus.
+        // Jadwal laporan: tambah, tolak duplikat (409), dan hapus.
         $jadwal = $this->postJson("/api/v1/laporan/{$idLaporan}/jadwal", [
             'frekuensi'    => 'bulanan',
             'email_tujuan' => 'ortu@inkluskill.id',
         ])->assertStatus(201);
 
+        $this->postJson("/api/v1/laporan/{$idLaporan}/jadwal", [
+            'frekuensi'    => 'bulanan',
+            'email_tujuan' => 'ORTU@inkluskill.id',
+        ])->assertStatus(409);
+
         $idJadwal = (int) $jadwal->json('data.id_jadwal');
         $this->deleteJson("/api/v1/laporan/{$idLaporan}/jadwal/{$idJadwal}")
             ->assertOk();
+
+        // Paginasi negatif / non-numerik tidak boleh menyusut jadi 1.
+        $this->getJson("/api/v1/abk/{$farhan->id_abk}/laporan?per_page=-5")
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
+        $this->getJson("/api/v1/abk/{$farhan->id_abk}/laporan?per_page=abc")
+            ->assertOk()
+            ->assertJsonPath('data.per_page', 15);
+
+        // Persetujuan yang periode_mulai masih di masa depan tidak memberi akses dinas.
+        $rizky = Abk::where('nisn', '0051234003')->firstOrFail();
+        Persetujuan::where('id_abk', $rizky->id_abk)->update([
+            'periode_mulai' => now()->addMonth()->toDateString(),
+        ]);
+        $this->postJson("/api/v1/abk/{$rizky->id_abk}/laporan", [
+            'jenis'   => 'perkembangan',
+            'periode' => '2027-01',
+        ])->assertStatus(404);
     }
 
     public function test_analitik_ringkasan_sebaran_sinkron_ekspor_csv_dan_command_terjadwal(): void
@@ -175,12 +200,26 @@ class PelaporanAnalitikApiTest extends TestCase
             'periode' => '2027-01',
         ]);
 
-        // Ekspor CSV.
+        // Periode invalid ditolak 422, periode Februari valid berjalan normal.
+        $this->getJson('/api/v1/analitik/ringkasan?periode=2027-99')->assertStatus(422);
+        $this->getJson('/api/v1/analitik/ringkasan?periode=2027-02')->assertOk();
+
+        // Ekspor CSV dan sanitasi CSV injection.
+        DataAgregat::create([
+            'wilayah'              => '=CMD|calc',
+            'periode'              => '2027-02',
+            'jumlah_abk_produktif' => 1,
+            'jumlah_lowongan'      => 0,
+            'jumlah_tersalurkan'   => 0,
+            'waktu_sinkron'        => now(),
+        ]);
+
         $ekspor = $this->get('/api/v1/analitik/ekspor');
         $ekspor->assertOk();
         $csvKonten = $ekspor->streamedContent();
         $this->assertStringContainsString('Kota Bandung', $csvKonten);
         $this->assertStringContainsString('Jumlah ABK Produktif', $csvKonten);
+        $this->assertStringContainsString("'=CMD|calc", $csvKonten);
 
         // Jalankan command kirim laporan terjadwal.
         Mail::fake();
