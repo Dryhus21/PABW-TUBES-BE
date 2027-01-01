@@ -17,6 +17,7 @@ class MitraIndustriService
     public function daftar(array $filter, ?string $q, int $perPage)
     {
         return MitraIndustri::query()
+            ->withCount('lowongan')
             ->when($q, fn ($query) => $query->where(fn ($w) => $w
                 ->where('nama_perusahaan', 'like', "%{$q}%")
                 ->orWhere('bidang', 'like', "%{$q}%")))
