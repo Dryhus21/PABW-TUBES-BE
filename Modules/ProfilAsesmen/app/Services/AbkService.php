@@ -3,6 +3,7 @@
 namespace Modules\ProfilAsesmen\Services;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
@@ -107,6 +108,52 @@ class AbkService
 
         $abk->update($input);
         $this->catat($user, "Ubah ABK #{$abk->id_abk}");
+
+        return $this->data($abk->load(['sekolah', 'guru', 'orangTua']));
+    }
+
+    // Mengembalikan null (bukan pendamping), false (urutan status salah), atau data ABK.
+    public function ubahStatus(User $user, int $id, string $status): array|false|null
+    {
+        $abk = Abk::find($id);
+
+        if (! $abk || Gate::forUser($user)->denies('update', $abk)) {
+            return null;
+        }
+
+        // Urutan yang diizinkan: draft -> aktif -> nonaktif.
+        $lanjutan = ['draft' => 'aktif', 'aktif' => 'nonaktif'];
+
+        if (($lanjutan[$abk->status_profil] ?? null) !== $status) {
+            return false;
+        }
+
+        $abk->update(['status_profil' => $status]);
+        $this->catat($user, "Ubah status ABK #{$abk->id_abk} menjadi {$status}");
+
+        if ($abk->id_orang_tua) {
+            Notifikasi::create([
+                'id_pengguna' => $abk->id_orang_tua,
+                'judul'       => 'Status profil berubah',
+                'pesan'       => "Status profil {$abk->nama} sekarang {$status}.",
+                'jenis'       => 'profil',
+            ]);
+        }
+
+        return $this->data($abk->load(['sekolah', 'guru', 'orangTua']));
+    }
+
+    public function simpanDokumen(User $user, int $id, UploadedFile $dokumen): ?array
+    {
+        $abk = Abk::find($id);
+
+        if (! $abk || Gate::forUser($user)->denies('update', $abk)) {
+            return null;
+        }
+
+        // Disimpan di penyimpanan privat karena berisi data siswa.
+        $abk->update(['dokumen_pendukung' => $dokumen->store('dokumen-abk', 'local')]);
+        $this->catat($user, "Unggah dokumen ABK #{$abk->id_abk}");
 
         return $this->data($abk->load(['sekolah', 'guru', 'orangTua']));
     }

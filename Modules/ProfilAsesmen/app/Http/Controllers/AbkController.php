@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Core\Support\ApiResponse;
 use Modules\ProfilAsesmen\Http\Requests\StoreAbkRequest;
+use Modules\ProfilAsesmen\Http\Requests\UbahStatusRequest;
 use Modules\ProfilAsesmen\Http\Requests\UpdateAbkRequest;
+use Modules\ProfilAsesmen\Http\Requests\UploadDokumenRequest;
 use Modules\ProfilAsesmen\Services\AbkService;
 
 class AbkController extends Controller
@@ -54,6 +56,32 @@ class AbkController extends Controller
         }
 
         return $this->ok($data, 'Data ABK berhasil diubah.');
+    }
+
+    public function status(UbahStatusRequest $request, int $id)
+    {
+        $data = $this->abkService->ubahStatus($request->user(), $id, $request->validated()['status_profil']);
+
+        if ($data === null) {
+            return $this->fail('Data ABK tidak ditemukan.', 404, ['data' => null]);
+        }
+
+        if ($data === false) {
+            return $this->fail('Status hanya bisa berubah dari draft ke aktif, lalu ke nonaktif.', 422, ['data' => null]);
+        }
+
+        return $this->ok($data, 'Status profil berhasil diubah.');
+    }
+
+    public function dokumen(UploadDokumenRequest $request, int $id)
+    {
+        $data = $this->abkService->simpanDokumen($request->user(), $id, $request->file('dokumen'));
+
+        if (! $data) {
+            return $this->fail('Data ABK tidak ditemukan.', 404, ['data' => null]);
+        }
+
+        return $this->ok($data, 'Dokumen berhasil diunggah.');
     }
 
     public function show(Request $request, int $id)
