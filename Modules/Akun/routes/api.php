@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Akun\Http\Controllers\AuthController;
+use Modules\Akun\Http\Controllers\NotifikasiController;
 use Modules\Akun\Http\Controllers\ProfilController;
 
 // Route publik (tanpa token).
@@ -20,4 +21,9 @@ Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
     Route::put('me', [ProfilController::class, 'update']);
     Route::post('me/foto', [ProfilController::class, 'foto']);
     Route::put('me/password', [ProfilController::class, 'password']);
+
+    Route::get('notifikasi', [NotifikasiController::class, 'index']);
+    Route::get('notifikasi/jumlah-belum-dibaca', [NotifikasiController::class, 'jumlah']);
+    Route::patch('notifikasi/dibaca-semua', [NotifikasiController::class, 'dibacaSemua']);
+    Route::patch('notifikasi/{id}/dibaca', [NotifikasiController::class, 'dibaca'])->whereNumber('id');
 });
