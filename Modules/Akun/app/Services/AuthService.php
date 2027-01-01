@@ -2,7 +2,10 @@
 
 namespace Modules\Akun\Services;
 
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Modules\Core\Models\LogAktivitas;
 use Modules\Core\Models\User;
@@ -38,6 +41,57 @@ class AuthService
     {
         $user->currentAccessToken()?->delete();
         $this->catat($user->id_pengguna, 'Logout', 'berhasil');
+    }
+
+    public function aktivasi(array $data): bool
+    {
+        // Hanya akun berstatus terdaftar yang bisa diaktifkan.
+        $user = User::where('token_aktivasi', $data['token_aktivasi'])
+            ->where('status_akun', 'terdaftar')
+            ->first();
+
+        if (! $user) {
+            return false;
+        }
+
+        // Kata sandi di-hash otomatis oleh model User.
+        $user->update([
+            'password'       => $data['password'],
+            'status_akun'    => 'aktif',
+            'token_aktivasi' => null,
+        ]);
+        $this->catat($user->id_pengguna, 'Aktivasi akun', 'berhasil');
+
+        return true;
+    }
+
+    public function kirimTautanReset(string $email): void
+    {
+        // Tautan di email mengarah ke halaman frontend.
+        ResetPassword::toMailUsing(function (User $user, string $token) {
+            $frontend = rtrim(config('app.frontend_url', env('FRONTEND_URL', 'http://localhost:5173')), '/');
+            $tautan = $frontend . '/reset-password?token=' . $token . '&email=' . urlencode($user->email);
+
+            return (new MailMessage)
+                ->subject('Atur Ulang Kata Sandi InkluSkill')
+                ->line('Kamu menerima email ini karena ada permintaan atur ulang kata sandi.')
+                ->action('Atur Ulang Kata Sandi', $tautan)
+                ->line('Tautan ini berlaku 60 menit. Abaikan email ini jika kamu tidak memintanya.');
+        });
+
+        Password::sendResetLink(['email' => $email]);
+    }
+
+    public function resetPassword(array $data): bool
+    {
+        $status = Password::reset($data, function (User $user, string $password) {
+            $user->update(['password' => $password]);
+            // Semua sesi lama dicabut setelah kata sandi diganti.
+            $user->tokens()->delete();
+            $this->catat($user->id_pengguna, 'Reset kata sandi', 'berhasil');
+        });
+
+        return $status === Password::PASSWORD_RESET;
     }
 
     public function payload(User $user): array

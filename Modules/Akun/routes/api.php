@@ -6,6 +6,9 @@ use Modules\Akun\Http\Controllers\AuthController;
 // Route publik (tanpa token).
 Route::prefix('v1')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:akun-login');
+    Route::post('auth/aktivasi', [AuthController::class, 'aktivasi']);
+    Route::post('auth/lupa-password', [AuthController::class, 'lupaPassword']);
+    Route::post('auth/reset-password', [AuthController::class, 'resetPassword']);
 });
 
 // Route yang wajib login.
