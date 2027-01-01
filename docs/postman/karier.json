@@ -1,0 +1,444 @@
+{
+  "info": {
+    "_postman_id": "5f7b4e2a-9c3d-4a61-b8e2-1f0c9d7a6b31",
+    "name": "Karier - InkluSkill",
+    "description": "Koleksi pengujian modul Karier (UC-15, UC-16, UC-17, UC-18). Semua akun seeder memakai kata sandi: password.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Dinas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dinas@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"dinas\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Guru",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token_guru', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"guru@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"guru\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Orang Tua",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token_ortu', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ortu@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"orang_tua\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mitra Industri (UC-16)",
+      "item": [
+        {
+          "name": "Daftar Mitra Industri",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/mitra-industri?per_page=15&q=Bandung&filter[status_kerja_sama]=aktif",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "mitra-industri"],
+              "query": [
+                { "key": "per_page", "value": "15" },
+                { "key": "q", "value": "Bandung" },
+                { "key": "filter[status_kerja_sama]", "value": "aktif" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tambah Mitra Industri",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_perusahaan\": \"PT Mitra Baru\",\n  \"bidang\": \"Konveksi\",\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"email_kontak\": \"hrd@mitrabaru.test\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/mitra-industri", "host": ["{{base_url}}"], "path": ["v1", "mitra-industri"] }
+          }
+        },
+        {
+          "name": "Detail Mitra Industri",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/mitra-industri/{{id_mitra}}", "host": ["{{base_url}}"], "path": ["v1", "mitra-industri", "{{id_mitra}}"] }
+          }
+        },
+        {
+          "name": "Ubah Mitra Industri",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_perusahaan\": \"PT Mitra Baru\",\n  \"bidang\": \"Konveksi dan Garmen\",\n  \"alamat\": \"Jl. Contoh No. 1, Bandung\",\n  \"email_kontak\": \"hrd@mitrabaru.test\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/mitra-industri/{{id_mitra}}", "host": ["{{base_url}}"], "path": ["v1", "mitra-industri", "{{id_mitra}}"] }
+          }
+        },
+        {
+          "name": "Ubah Status Mitra (Nonaktifkan)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_kerja_sama\": \"nonaktif\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/mitra-industri/{{id_mitra}}/status", "host": ["{{base_url}}"], "path": ["v1", "mitra-industri", "{{id_mitra}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lowongan Kerja (UC-17)",
+      "item": [
+        {
+          "name": "Daftar Lowongan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/lowongan?per_page=15&filter[status]=diterbitkan&filter[id_mitra]=1&filter[lokasi]=Bandung",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "lowongan"],
+              "query": [
+                { "key": "per_page", "value": "15" },
+                { "key": "filter[status]", "value": "diterbitkan" },
+                { "key": "filter[id_mitra]", "value": "1" },
+                { "key": "filter[lokasi]", "value": "Bandung" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buat Lowongan Draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_mitra\": 1,\n  \"posisi\": \"Asisten Penjahit\",\n  \"tugas\": \"Menjahit bagian lurus pakaian\",\n  \"kualifikasi\": \"Keterampilan menjahit terverifikasi\",\n  \"lokasi\": \"Kota Bandung\",\n  \"kuota\": 2,\n  \"akomodasi\": \"Instruksi tertulis\",\n  \"batas_waktu\": \"2027-12-31\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/lowongan", "host": ["{{base_url}}"], "path": ["v1", "lowongan"] }
+          }
+        },
+        {
+          "name": "Buat Lowongan Salinan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_sumber\": 1\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/lowongan", "host": ["{{base_url}}"], "path": ["v1", "lowongan"] }
+          }
+        },
+        {
+          "name": "Detail Lowongan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}"] }
+          }
+        },
+        {
+          "name": "Ubah Lowongan Draft",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posisi\": \"Asisten Penjahit Senior\",\n  \"kuota\": 3\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}"] }
+          }
+        },
+        {
+          "name": "Hapus Lowongan Draft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}"] }
+          }
+        },
+        {
+          "name": "Terbitkan Lowongan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/terbitkan", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "terbitkan"] }
+          }
+        },
+        {
+          "name": "Tutup Lowongan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/tutup", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "tutup"] }
+          }
+        },
+        {
+          "name": "Simpan Kriteria Matching",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kriteria\": [\n    { \"nama_kriteria\": \"Kesesuaian keterampilan\", \"bobot\": 0.6 },\n    { \"nama_kriteria\": \"Kesesuaian minat\", \"bobot\": 0.1 },\n    { \"nama_kriteria\": \"Jarak lokasi\", \"bobot\": 0.2 },\n    { \"nama_kriteria\": \"Kesesuaian akomodasi\", \"bobot\": 0.1 }\n  ]\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/kriteria", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "kriteria"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kandidat dan Shortlist (UC-18)",
+      "item": [
+        {
+          "name": "Daftar Kandidat ABK",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/kandidat?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "lowongan", "{{id_lowongan}}", "kandidat"],
+              "query": [{ "key": "per_page", "value": "15" }]
+            }
+          }
+        },
+        {
+          "name": "Daftar Shortlist",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/shortlist", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "shortlist"] }
+          }
+        },
+        {
+          "name": "Tambah Shortlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_abk\": 1\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/shortlist", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "shortlist"] }
+          }
+        },
+        {
+          "name": "Batalkan Shortlist",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/lowongan/{{id_lowongan}}/shortlist/{{id_abk}}", "host": ["{{base_url}}"], "path": ["v1", "lowongan", "{{id_lowongan}}", "shortlist", "{{id_abk}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rekomendasi dan Minat (UC-15)",
+      "item": [
+        {
+          "name": "Rekomendasi Pekerjaan ABK (Guru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_guru}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/{{id_abk}}/rekomendasi-pekerjaan?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "abk", "{{id_abk}}", "rekomendasi-pekerjaan"],
+              "query": [{ "key": "per_page", "value": "15" }]
+            }
+          }
+        },
+        {
+          "name": "Daftar Minat Pekerjaan ABK (Guru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_guru}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/abk/{{id_abk}}/minat-pekerjaan", "host": ["{{base_url}}"], "path": ["v1", "abk", "{{id_abk}}", "minat-pekerjaan"] }
+          }
+        },
+        {
+          "name": "Catat Minat Pekerjaan ABK (Guru)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_guru}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pilihan\": \"Operator mesin jahit\",\n  \"id_lowongan\": 1\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/abk/{{id_abk}}/minat-pekerjaan", "host": ["{{base_url}}"], "path": ["v1", "abk", "{{id_abk}}", "minat-pekerjaan"] }
+          }
+        },
+        {
+          "name": "Rekomendasi Pekerjaan ABK (Orang Tua)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_ortu}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/abk/{{id_abk}}/rekomendasi-pekerjaan", "host": ["{{base_url}}"], "path": ["v1", "abk", "{{id_abk}}", "rekomendasi-pekerjaan"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "token_guru", "value": "" },
+    { "key": "token_ortu", "value": "" },
+    { "key": "id_mitra", "value": "1" },
+    { "key": "id_lowongan", "value": "1" },
+    { "key": "id_abk", "value": "1" }
+  ]
+}
