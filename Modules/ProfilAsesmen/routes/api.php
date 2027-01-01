@@ -1,8 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\ProfilAsesmen\Http\Controllers\ProfilAsesmenController;
+use Modules\ProfilAsesmen\Http\Controllers\AbkController;
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('profilasesmens', ProfilAsesmenController::class)->names('profilasesmen');
+    Route::get('abk', [AbkController::class, 'index']);
+    Route::get('abk/{id}', [AbkController::class, 'show'])->whereNumber('id');
 });

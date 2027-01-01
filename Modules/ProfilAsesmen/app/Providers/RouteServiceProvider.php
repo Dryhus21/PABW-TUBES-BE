@@ -3,7 +3,10 @@
 namespace Modules\ProfilAsesmen\Providers;
 
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Modules\Core\Models\Abk;
+use Modules\ProfilAsesmen\Policies\AbkPolicy;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -16,6 +19,9 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Daftarkan aturan akses ABK.
+        Gate::policy(Abk::class, AbkPolicy::class);
+
         parent::boot();
     }
 
