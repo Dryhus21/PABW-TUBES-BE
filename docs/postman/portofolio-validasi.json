@@ -1,0 +1,842 @@
+{
+  "info": {
+    "name": "InkluSkill - Modul PortofolioValidasi (UC-06, UC-08, UC-09)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Jalankan folder \"0. Login\" dulu. Kata sandi semua akun seeder: password. ABK 1 (Farhan) sudah punya persetujuan disetujui, jadi bisa dilihat Disnaker."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "token_guru",
+      "value": ""
+    },
+    {
+      "key": "token_dinas",
+      "value": ""
+    },
+    {
+      "key": "token_ortu",
+      "value": ""
+    },
+    {
+      "key": "id_bukti",
+      "value": "5"
+    },
+    {
+      "key": "id_permintaan",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Login",
+      "item": [
+        {
+          "name": "Login guru",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"guru@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"guru\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json().data?.token; if (t) pm.collectionVariables.set('token_guru', t);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Disnaker",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dinas@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"dinas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json().data?.token; if (t) pm.collectionVariables.set('token_dinas', t);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login orang tua",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ortu@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"orang_tua\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.response.json().data?.token; if (t) pm.collectionVariables.set('token_ortu', t);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Portofolio",
+      "item": [
+        {
+          "name": "Portofolio (guru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/portofolio",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "portofolio"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Portofolio (orang tua)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/portofolio",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "portofolio"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ortu}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Portofolio (Disnaker, sudah disetujui)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/portofolio",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "portofolio"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Portofolio (Disnaker, belum disetujui = 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/2/portofolio",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "2",
+                "portofolio"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Bukti kompetensi (guru)",
+      "item": [
+        {
+          "name": "Daftar bukti",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/bukti?filter[status_validasi]=&filter[id_keterampilan]=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "bukti"
+              ],
+              "query": [
+                {
+                  "key": "filter[status_validasi]",
+                  "value": ""
+                },
+                {
+                  "key": "filter[id_keterampilan]",
+                  "value": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unggah bukti (berkas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "bukti"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "berkas",
+                  "type": "file",
+                  "src": [],
+                  "description": "jpg/png/pdf maks 10 MB, mp4 maks 50 MB"
+                },
+                {
+                  "key": "id_keterampilan",
+                  "value": "2",
+                  "type": "text"
+                },
+                {
+                  "key": "keterangan",
+                  "value": "Membuat kue kering",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unggah bukti (dari hasil pelatihan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/1/bukti",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "abk",
+                "1",
+                "bukti"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "id_keterampilan",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "keterangan",
+                  "value": "Dokumentasi pelatihan menjahit",
+                  "type": "text"
+                },
+                {
+                  "key": "id_hasil_pelatihan",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Tanpa berkas: memakai file_dokumentasi dari hasil pelatihan."
+          }
+        },
+        {
+          "name": "Detail bukti",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bukti/{{id_bukti}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bukti",
+                "{{id_bukti}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ganti berkas atau keterangan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bukti/{{id_bukti}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bukti",
+                "{{id_bukti}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "keterangan",
+                  "value": "Keterangan baru",
+                  "type": "text"
+                },
+                {
+                  "key": "berkas",
+                  "type": "file",
+                  "src": [],
+                  "description": "Opsional. Wajib bila status perlu_unggah_ulang"
+                }
+              ]
+            },
+            "description": "Multipart tidak bisa lewat PUT di PHP, jadi kirim POST dengan _method=PUT."
+          }
+        },
+        {
+          "name": "Hapus bukti (belum pernah diajukan)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bukti/{{id_bukti}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bukti",
+                "{{id_bukti}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ajukan validasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/bukti/{{id_bukti}}/ajukan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "bukti",
+                "{{id_bukti}}",
+                "ajukan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tarik pengajuan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/validasi/{{id_permintaan}}/tarik",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "validasi",
+                "{{id_permintaan}}",
+                "tarik"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_guru}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Verifikasi (Disnaker)",
+      "item": [
+        {
+          "name": "Antrean validasi",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/validasi?filter[status]=menunggu_validasi&per_page=15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "validasi"
+              ],
+              "query": [
+                {
+                  "key": "filter[status]",
+                  "value": "menunggu_validasi"
+                },
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "filter[status]=semua untuk melihat semua status."
+          }
+        },
+        {
+          "name": "Detail pengajuan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/validasi/{{id_permintaan}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "validasi",
+                "{{id_permintaan}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Putuskan: terverifikasi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/validasi/{{id_permintaan}}/putuskan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "validasi",
+                "{{id_permintaan}}",
+                "putuskan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"terverifikasi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Putuskan: perlu perbaikan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/validasi/{{id_permintaan}}/putuskan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "validasi",
+                "{{id_permintaan}}",
+                "putuskan"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_dinas}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keputusan\": \"perlu_perbaikan\",\n  \"catatan\": \"Foto kurang jelas, ambil ulang dari dekat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

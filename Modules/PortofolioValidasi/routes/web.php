@@ -1,8 +1,3 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Modules\PortofolioValidasi\Http\Controllers\PortofolioValidasiController;
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::resource('portofoliovalidasis', PortofolioValidasiController::class)->names('portofoliovalidasi');
-});
+// Modul PortofolioValidasi hanya menyediakan API. Lihat routes/api.php.
