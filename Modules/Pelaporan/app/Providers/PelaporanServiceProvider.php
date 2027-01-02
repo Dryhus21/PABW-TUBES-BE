@@ -2,45 +2,30 @@
 
 namespace Modules\Pelaporan\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Pelaporan\Console\KirimLaporanTerjadwalCommand;
+use Modules\Pelaporan\Console\SinkronAnalitikCommand;
+use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class PelaporanServiceProvider extends ModuleServiceProvider
 {
-    /**
-     * The name of the module.
-     */
     protected string $name = 'Pelaporan';
 
-    /**
-     * The lowercase version of the module name.
-     */
     protected string $nameLower = 'pelaporan';
 
-    /**
-     * Command classes to register.
-     *
-     * @var string[]
-     */
-    // protected array $commands = [];
+    protected array $commands = [
+        SinkronAnalitikCommand::class,
+        KirimLaporanTerjadwalCommand::class,
+    ];
 
-    /**
-     * Provider classes to register.
-     *
-     * @var string[]
-     */
     protected array $providers = [
         EventServiceProvider::class,
         RouteServiceProvider::class,
     ];
 
-    /**
-     * Define module schedules.
-     * 
-     * @param $schedule
-     */
-    // protected function configureSchedules(Schedule $schedule): void
-    // {
-    //     $schedule->command('inspire')->hourly();
-    // }
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        $schedule->command('analitik:sinkron')->daily();
+        $schedule->command('laporan:kirim-terjadwal')->daily();
+    }
 }
