@@ -1,0 +1,358 @@
+{
+  "info": {
+    "_postman_id": "inkluskill-administrasi-v1",
+    "name": "InkluSkill - Modul Administrasi (UC-10)",
+    "description": "Koleksi Postman untuk pengujian endpoint Modul Administrasi (/api/v1/admin) oleh role Disnaker.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Disnaker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res?.data?.token) { pm.collectionVariables.set('token', res.data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dinas@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"dinas\"\n}"
+            },
+            "url": "{{base_url}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pengguna",
+      "item": [
+        {
+          "name": "Daftar Pengguna",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/pengguna?filter[role]=guru&per_page=15"
+          }
+        },
+        {
+          "name": "Buat Pengguna Guru",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Surya Pratama\",\n  \"username\": \"surya_guru\",\n  \"email\": \"surya@inkluskill.id\",\n  \"role\": \"guru\",\n  \"no_kontak\": \"081299998888\",\n  \"nip\": \"199101012020011001\",\n  \"id_sekolah\": 1\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/pengguna"
+          }
+        },
+        {
+          "name": "Detail Pengguna",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/pengguna/2"
+          }
+        },
+        {
+          "name": "Ubah Pengguna",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Dita Rahayu S.Pd\",\n  \"no_kontak\": \"081234560000\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/pengguna/2"
+          }
+        },
+        {
+          "name": "Ubah Status Akun Pengguna",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_akun\": \"aktif\",\n  \"alasan\": \"Dokumen guru telah diverifikasi\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/pengguna/4/status"
+          }
+        },
+        {
+          "name": "Reset Password Pengguna",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/pengguna/2/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sekolah",
+      "item": [
+        {
+          "name": "Daftar Sekolah",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/sekolah?filter[status_verifikasi]=menunggu"
+          }
+        },
+        {
+          "name": "Tambah Sekolah",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_sekolah\": \"SLB Bina Mandiri\",\n  \"wilayah\": \"Kota Bandung\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/sekolah"
+          }
+        },
+        {
+          "name": "Ubah Sekolah",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_sekolah\": \"SLB Harapan Baru Cimahi\",\n  \"wilayah\": \"Kota Cimahi\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/sekolah/3"
+          }
+        },
+        {
+          "name": "Verifikasi Sekolah",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status_verifikasi\": \"terverifikasi\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/sekolah/3/verifikasi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master Data",
+      "item": [
+        {
+          "name": "Daftar Master Wilayah",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/master/wilayah"
+          }
+        },
+        {
+          "name": "Tambah Master Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"KAB_BGR\",\n  \"nilai\": \"Kabupaten Bogor\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/master/wilayah"
+          }
+        },
+        {
+          "name": "Ubah Master Data",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"KAB_BGR\",\n  \"nilai\": \"Kab. Bogor\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/master/wilayah/8"
+          }
+        },
+        {
+          "name": "Hapus Master Data",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/master/wilayah/8"
+          }
+        },
+        {
+          "name": "Impor CSV Master Data",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/v1/admin/master/wilayah/impor"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Keterampilan & Rubrik",
+      "item": [
+        {
+          "name": "Daftar Keterampilan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/keterampilan"
+          }
+        },
+        {
+          "name": "Tambah Keterampilan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_keterampilan\": \"Desain Grafis\",\n  \"kategori\": \"Teknologi\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/keterampilan"
+          }
+        },
+        {
+          "name": "Ubah Keterampilan",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_keterampilan\": \"Desain Grafis Dasar\",\n  \"kategori\": \"Teknologi\"\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/keterampilan/1"
+          }
+        },
+        {
+          "name": "Daftar Rubrik",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/rubrik"
+          }
+        },
+        {
+          "name": "Tambah Rubrik",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aspek\": \"Keselamatan Kerja\",\n  \"indikator\": \"Menggunakan APD sesuai prosedur\",\n  \"wajib\": true\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/rubrik"
+          }
+        },
+        {
+          "name": "Ubah Rubrik",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aspek\": \"Keselamatan Kerja\",\n  \"indikator\": \"Menggunakan APD secara konsisten\",\n  \"wajib\": false\n}"
+            },
+            "url": "{{base_url}}/api/v1/admin/rubrik/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log Aktivitas",
+      "item": [
+        {
+          "name": "Daftar Log Aktivitas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/admin/log-aktivitas?filter[jenis]=administrasi"
+          }
+        }
+      ]
+    }
+  ]
+}
