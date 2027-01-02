@@ -1,0 +1,299 @@
+{
+  "info": {
+    "_postman_id": "0a7d1c62-4e8b-4f19-9b3d-2c5e8f1a7d64",
+    "name": "Penyaluran - InkluSkill",
+    "description": "Koleksi pengujian modul Penyaluran (UC-19). Semua akun seeder memakai kata sandi: password. Pada data seeder, shortlist 1 berasal dari lowongan 1 yang masih diterbitkan sehingga dapat dipakai untuk POST /penyaluran; shortlist 2 berasal dari lowongan 2 yang sudah ditutup sehingga mengembalikan 409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Dinas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"dinas@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"dinas\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Guru",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token_guru', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"guru@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"guru\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Orang Tua",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.token) { pm.collectionVariables.set('token_ortu', json.data.token); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ortu@inkluskill.id\",\n  \"password\": \"password\",\n  \"role\": \"orang_tua\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Penyaluran",
+      "item": [
+        {
+          "name": "Daftar Penyaluran",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/penyaluran?per_page=15&filter[status]=menunggu_keputusan&filter[id_lowongan]=1&filter[id_mitra]=1",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "penyaluran"],
+              "query": [
+                { "key": "per_page", "value": "15" },
+                { "key": "filter[status]", "value": "menunggu_keputusan" },
+                { "key": "filter[id_lowongan]", "value": "1" },
+                { "key": "filter[id_mitra]", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Kirim Kandidat dari Shortlist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data[0] && json.data[0].id_penyaluran) { pm.collectionVariables.set('id_penyaluran', json.data[0].id_penyaluran); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_shortlist\": [1]\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penyaluran", "host": ["{{base_url}}"], "path": ["v1", "penyaluran"] }
+          }
+        },
+        {
+          "name": "Kirim Kandidat Shortlist Lowongan Ditutup (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_shortlist\": [2]\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penyaluran", "host": ["{{base_url}}"], "path": ["v1", "penyaluran"] }
+          }
+        },
+        {
+          "name": "Detail Penyaluran",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/penyaluran/{{id_penyaluran}}", "host": ["{{base_url}}"], "path": ["v1", "penyaluran", "{{id_penyaluran}}"] }
+          }
+        },
+        {
+          "name": "Catat Keputusan Diterima",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"diterima\",\n  \"catatan_mitra\": \"Lolos wawancara\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penyaluran/{{id_penyaluran}}/status", "host": ["{{base_url}}"], "path": ["v1", "penyaluran", "{{id_penyaluran}}", "status"] }
+          }
+        },
+        {
+          "name": "Catat Keputusan Ditolak",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditolak\",\n  \"catatan_mitra\": \"Belum sesuai kebutuhan\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penyaluran/{{id_penyaluran}}/status", "host": ["{{base_url}}"], "path": ["v1", "penyaluran", "{{id_penyaluran}}", "status"] }
+          }
+        },
+        {
+          "name": "Catat Penempatan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.id_penempatan) { pm.collectionVariables.set('id_penempatan', json.data.id_penempatan); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"posisi\": \"Asisten Penjahit\",\n  \"tgl_mulai\": \"2027-02-01\",\n  \"akomodasi\": \"Instruksi tertulis\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penyaluran/{{id_penyaluran}}/penempatan", "host": ["{{base_url}}"], "path": ["v1", "penyaluran", "{{id_penyaluran}}", "penempatan"] }
+          }
+        },
+        {
+          "name": "Batalkan Penempatan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"alasan\": \"Kandidat mengundurkan diri\"\n}"
+            },
+            "url": { "raw": "{{base_url}}/v1/penempatan/{{id_penempatan}}/batal", "host": ["{{base_url}}"], "path": ["v1", "penempatan", "{{id_penempatan}}", "batal"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Riwayat ABK",
+      "item": [
+        {
+          "name": "Riwayat Penyaluran ABK (Guru)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_guru}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/abk/{{id_abk}}/penyaluran?per_page=15",
+              "host": ["{{base_url}}"],
+              "path": ["v1", "abk", "{{id_abk}}", "penyaluran"],
+              "query": [{ "key": "per_page", "value": "15" }]
+            }
+          }
+        },
+        {
+          "name": "Riwayat Penyaluran ABK (Orang Tua)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token_ortu}}" }
+            ],
+            "url": { "raw": "{{base_url}}/v1/abk/{{id_abk}}/penyaluran", "host": ["{{base_url}}"], "path": ["v1", "abk", "{{id_abk}}", "penyaluran"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000/api" },
+    { "key": "token", "value": "" },
+    { "key": "token_guru", "value": "" },
+    { "key": "token_ortu", "value": "" },
+    { "key": "id_penyaluran", "value": "1" },
+    { "key": "id_penempatan", "value": "1" },
+    { "key": "id_abk", "value": "1" }
+  ]
+}

@@ -1,27 +1,22 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Penyaluran\Http\Controllers\PenempatanController;
 use Modules\Penyaluran\Http\Controllers\PenyaluranController;
 
-Route::middleware(['auth:sanctum', 'role:guru'])->prefix('guru')->group(function () {
-    Route::get('/pengajuan', [PenyaluranController::class, 'pengajuanGuruIndex']);
-    Route::post('/pengajuan', [PenyaluranController::class, 'pengajuanGuruStore']);
-    Route::get('/pengajuan/{id}', [PenyaluranController::class, 'pengajuanGuruShow']);
-});
+// Modul Penyaluran: UC-19 Salurkan Kandidat dan Catat Penempatan.
+// URL akhir: /api/v1/...
+Route::middleware(['auth:sanctum'])->prefix('v1')->whereNumber(['id', 'idAbk'])->group(function () {
+    Route::middleware('role:dinas')->group(function () {
+        Route::get('/penyaluran', [PenyaluranController::class, 'index']);
+        Route::post('/penyaluran', [PenyaluranController::class, 'store']);
+        Route::get('/penyaluran/{id}', [PenyaluranController::class, 'show']);
+        Route::patch('/penyaluran/{id}/status', [PenyaluranController::class, 'ubahStatus']);
+        Route::post('/penyaluran/{id}/penempatan', [PenempatanController::class, 'store']);
+        Route::patch('/penempatan/{id}/batal', [PenempatanController::class, 'batal']);
+    });
 
-Route::middleware(['auth:sanctum', 'role:dinas'])->prefix('dinas')->group(function () {
-    Route::get('/pengajuan', [PenyaluranController::class, 'pengajuanDinasIndex']);
-    Route::get('/pengajuan/{id}', [PenyaluranController::class, 'pengajuanDinasShow']);
-    Route::post('/pengajuan/{id}/review', [PenyaluranController::class, 'pengajuanReview']);
-
-    Route::get('/pipeline', [PenyaluranController::class, 'pipelineIndex']);
-    Route::post('/pipeline', [PenyaluranController::class, 'pipelineStore']);
-    Route::get('/pipeline/{id}', [PenyaluranController::class, 'pipelineShow']);
-    Route::post('/pipeline/{id}/update', [PenyaluranController::class, 'pipelineUpdate']);
-
-    Route::get('/penyaluran', [PenyaluranController::class, 'penyaluranIndex']);
-    Route::post('/penyaluran', [PenyaluranController::class, 'ajukanPenyaluran']);
-    Route::get('/penyaluran/{id}', [PenyaluranController::class, 'penyaluranShow']);
-
-    Route::get('/mitra/{id}/kandidat', [PenyaluranController::class, 'kandidatByMitra']);
+    Route::middleware('role:guru,orang_tua')->group(function () {
+        Route::get('/abk/{id}/penyaluran', [PenyaluranController::class, 'riwayatAbk']);
+    });
 });
